@@ -80,7 +80,7 @@
 
     .wallet-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     .wallet-strip::-webkit-scrollbar { display: none; }
-    .w-tile { flex: 0 0 auto; min-width: 118px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px; }
+    .w-tile { flex: 0 0 auto; min-width: 118px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px; cursor: pointer; }
     .w-tile-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
     .w-tile-bal { font-size: 14px; font-weight: 700; margin-top: 6px; }
 
@@ -164,7 +164,7 @@
       <section class="card">
         <div class="row-head">
           <div class="card-title">E-Wallet & Rekening</div>
-          <button class="btn btn-ghost" onclick="openWalletSheet()">+ Edit / Tambah</button>
+          <button class="btn btn-ghost" type="button" onclick="openWalletSheet()">+ Edit / Tambah</button>
         </div>
         <div class="wallet-strip" id="homeWallets"></div>
       </section>
@@ -172,7 +172,7 @@
       <section class="card">
         <div class="row-head">
           <div class="card-title">Transaksi Terbaru</div>
-          <button class="btn btn-ghost" onclick="setTab('history')">Semua</button>
+          <button class="btn btn-ghost" type="button" onclick="setTab('history')">Semua</button>
         </div>
         <div id="recentTx"></div>
       </section>
@@ -192,7 +192,7 @@
       <section class="card">
         <div class="row-head">
           <div class="card-title">Kelola E-Wallet & Rekening</div>
-          <button class="btn btn-primary" onclick="openWalletSheet()">+ Tambah</button>
+          <button class="btn btn-primary" type="button" onclick="openWalletSheet()">+ Tambah</button>
         </div>
         <div class="sub" style="margin-bottom:8px;">Contoh transfer lewat chat: <b>tf 50k bca ke gopay</b></div>
         <div id="walletManagerList"></div>
@@ -204,13 +204,13 @@
         <div class="card-title">Cadangan & Ekspor Offline</div>
         <div class="sub" style="margin:4px 0 10px;">Data tersimpan lokal di browser/WebView Android kamu.</div>
         <div style="display:grid; gap:8px;">
-          <button class="btn btn-ghost" id="btnCsv">Export CSV (Excel / Sheets)</button>
-          <button class="btn btn-ghost" id="btnJson">Backup JSON</button>
+          <button class="btn btn-ghost" type="button" id="btnCsv">Export CSV (Excel / Sheets)</button>
+          <button class="btn btn-ghost" type="button" id="btnJson">Backup JSON</button>
           <label class="btn btn-ghost" style="text-align:center;">
             Pulihkan Backup JSON
             <input type="file" id="fileImport" accept="application/json" hidden />
           </label>
-          <button class="btn btn-danger" id="btnReset">Reset Semua Data</button>
+          <button class="btn btn-danger" type="button" id="btnReset">Reset Semua Data</button>
         </div>
       </section>
     </main>
@@ -224,10 +224,10 @@
     </div>
 
     <nav class="bottom-nav">
-      <button class="nav-item active" data-tab="home" onclick="setTab('home')"><span class="nav-pill">⌂</span><span>Beranda</span></button>
-      <button class="nav-item" data-tab="history" onclick="setTab('history')"><span class="nav-pill">☰</span><span>Riwayat</span></button>
-      <button class="nav-item" data-tab="wallets" onclick="setTab('wallets')"><span class="nav-pill">▣</span><span>E-Wallet</span></button>
-      <button class="nav-item" data-tab="data" onclick="setTab('data')"><span class="nav-pill">⚙</span><span>Data</span></button>
+      <button class="nav-item active" type="button" data-tab="home" onclick="setTab('home')"><span class="nav-pill">⌂</span><span>Beranda</span></button>
+      <button class="nav-item" type="button" data-tab="history" onclick="setTab('history')"><span class="nav-pill">☰</span><span>Riwayat</span></button>
+      <button class="nav-item" type="button" data-tab="wallets" onclick="setTab('wallets')"><span class="nav-pill">▣</span><span>E-Wallet</span></button>
+      <button class="nav-item" type="button" data-tab="data" onclick="setTab('data')"><span class="nav-pill">⚙</span><span>Data</span></button>
     </nav>
   </div>
 
@@ -253,58 +253,52 @@
 
   <script>
     (function setupPWA() {
-      const iconSvg = document.getElementById('pwa-icon').href;
-      const manifest = {
-        name: 'Money Journal Offline',
-        short_name: 'Money Journal',
-        start_url: location.href,
-        display: 'standalone',
-        background_color: '#090c12',
-        theme_color: '#090c12',
-        icons: [{ src: iconSvg, sizes: '192x192', type: 'image/svg+xml' }]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+      try {
+        var iconSvg = document.getElementById('pwa-icon').href;
+        var manifest = {
+          name: 'Money Journal Offline',
+          short_name: 'Money Journal',
+          start_url: location.href,
+          display: 'standalone',
+          background_color: '#090c12',
+          theme_color: '#090c12',
+          icons: [{ src: iconSvg, sizes: '192x192', type: 'image/svg+xml' }]
+        };
+        var blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
 
-      let deferredPrompt = null;
-      const installBtn = document.getElementById('installBtn');
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        installBtn.style.display = 'inline-block';
-      });
-      installBtn.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        installBtn.style.display = 'none';
-      });
+        var deferredPrompt = null;
+        var installBtn = document.getElementById('installBtn');
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.style.display = 'inline-block';
+        });
+        installBtn.addEventListener('click', function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function () {
+            deferredPrompt = null;
+            installBtn.style.display = 'none';
+          });
+        });
 
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        const swCode = `
-          const CACHE = 'mj-offline-v1';
-          self.addEventListener('install', e => {
-            e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
-            self.skipWaiting();
-          });
-          self.addEventListener('fetch', e => {
-            e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: 'text/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-      }
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          var swCode = "const CACHE='mj-offline-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./'])));self.skipWaiting();});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});";
+          var swBlob = new Blob([swCode], { type: 'text/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
+        }
+      } catch (e) {}
     })();
 
-    const KEY = 'money_journal_full_android_v1';
-    const CAT_ICONS = {
+    var KEY = 'money_journal_full_android_v1';
+    var CAT_ICONS = {
       'Makanan & Minuman': '☕', 'Transportasi': '🛵', 'Belanja': '🛍️',
       'Tagihan': '⚡', 'Tabungan': '🎯', 'Pemasukan': '💰', 'Transfer': '🔁',
       'Penyesuaian': '⚖️', 'Umum': '📝'
     };
 
-    const SEED = {
+    var SEED = {
       wallets: [
         { id: 'w-cash', name: 'Tunai', icon: '💵' },
         { id: 'w-gopay', name: 'GoPay', icon: '🟢' },
@@ -316,90 +310,126 @@
       transactions: []
     };
 
-    let db = loadDb();
+    function cloneSeed() {
+      return JSON.parse(JSON.stringify(SEED));
+    }
+
+    function uid(prefix) {
+      return (prefix || 'id') + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    }
+
+    var db = loadDb();
+
     function loadDb() {
       try {
-        const raw = localStorage.getItem(KEY);
-        if (!raw) return structuredClone(SEED);
-        const parsed = JSON.parse(raw);
-        return (Array.isArray(parsed.wallets) && Array.isArray(parsed.transactions)) ? parsed : structuredClone(SEED);
-      } catch { return structuredClone(SEED); }
+        var raw = localStorage.getItem(KEY);
+        if (!raw) return cloneSeed();
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.wallets) && Array.isArray(parsed.transactions)) {
+          return parsed;
+        }
+        return cloneSeed();
+      } catch (e) {
+        return cloneSeed();
+      }
     }
-    function saveDb() { localStorage.setItem(KEY, JSON.stringify(db)); }
-    function rp(n) { return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0); }
+
+    function saveDb() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(db));
+      } catch (e) {}
+    }
+
+    function rp(n) {
+      try {
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0);
+      } catch (e) {
+        return 'Rp' + String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+    }
 
     function computeBalances() {
-      const map = Object.fromEntries(db.wallets.map(w => [w.id, 0]));
-      for (const tx of db.transactions) {
+      var map = {};
+      for (var i = 0; i < db.wallets.length; i++) {
+        map[db.wallets[i].id] = 0;
+      }
+      for (var j = 0; j < db.transactions.length; j++) {
+        var tx = db.transactions[j];
         if (tx.type === 'transfer') {
           map[tx.fromWalletId] = (map[tx.fromWalletId] || 0) - tx.amount;
           map[tx.toWalletId] = (map[tx.toWalletId] || 0) + tx.amount;
-        } else if (tx.type === 'income') map[tx.walletId] = (map[tx.walletId] || 0) + tx.amount;
-        else map[tx.walletId] = (map[tx.walletId] || 0) - tx.amount;
+        } else if (tx.type === 'income') {
+          map[tx.walletId] = (map[tx.walletId] || 0) + tx.amount;
+        } else {
+          map[tx.walletId] = (map[tx.walletId] || 0) - tx.amount;
+        }
       }
       return map;
     }
 
     function findWalletByName(name) {
-      const q = name.trim().toLowerCase();
-      return db.wallets.find(w => w.name.toLowerCase() === q) || db.wallets.find(w => w.name.toLowerCase().includes(q));
+      var q = name.trim().toLowerCase();
+      for (var i = 0; i < db.wallets.length; i++) {
+        if (db.wallets[i].name.toLowerCase() === q) return db.wallets[i];
+      }
+      for (var j = 0; j < db.wallets.length; j++) {
+        if (db.wallets[j].name.toLowerCase().indexOf(q) !== -1) return db.wallets[j];
+      }
+      return null;
     }
 
     function parseAmount(text) {
-      const m = text.match(/(\d+(?:[.,]\d+)?)\s*(jt|juta|m|k|rb|ribu)?/i);
+      var m = text.match(/(\d+(?:[.,]\d+)?)\s*(jt|juta|m|k|rb|ribu)?/i);
       if (!m) return null;
-      let val = parseFloat(m[1].replace(',', '.'));
-      const u = (m[2] || '').toLowerCase();
-      if (['jt', 'juta', 'm'].includes(u)) val *= 1e6;
-      else if (['k', 'rb', 'ribu'].includes(u)) val *= 1e3;
+      var val = parseFloat(m[1].replace(',', '.'));
+      var u = (m[2] || '').toLowerCase();
+      if (u === 'jt' || u === 'juta' || u === 'm') val *= 1e6;
+      else if (u === 'k' || u === 'rb' || u === 'ribu') val *= 1e3;
       return { amount: Math.round(val), match: m[0] };
     }
 
     function parseInput(raw) {
-      const amt = parseAmount(raw);
+      var amt = parseAmount(raw);
       if (!amt) return null;
-      const lower = raw.toLowerCase();
-      const tfMatch = lower.match(/\b(?:tf|transfer)\b.*?\b([a-z0-9]+)\s+(?:ke|to|->)\s+([a-z0-9]+)/i);
+      var lower = raw.toLowerCase();
+      var tfMatch = lower.match(/\b(?:tf|transfer)\b.*?\b([a-z0-9]+)\s+(?:ke|to|->)\s+([a-z0-9]+)/i);
       if (tfMatch) {
-        const fromW = findWalletByName(tfMatch[1]);
-        const toW = findWalletByName(tfMatch[2]);
+        var fromW = findWalletByName(tfMatch[1]);
+        var toW = findWalletByName(tfMatch[2]);
         if (fromW && toW && fromW.id !== toW.id) {
           return {
-            id: crypto.randomUUID(), type: 'transfer', category: 'Transfer',
-            title: `Transfer ${fromW.name} → ${toW.name}`,
-            amount: amt.amount, fromWalletId: fromW.id, toWalletId: toW.id,
+            id: uid('tx'),
+            type: 'transfer',
+            category: 'Transfer',
+            title: 'Transfer ' + fromW.name + ' → ' + toW.name,
+            amount: amt.amount,
+            fromWalletId: fromW.id,
+            toWalletId: toW.id,
             date: new Date().toISOString()
           };
         }
       }
-      let wallet = db.wallets[0] || { id: 'w-cash', name: 'Tunai' };
-      for (const w of db.wallets) {
-        if (new RegExp(`\\b${w.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(lower)) { wallet = w; break; }
+
+      var wallet = db.wallets[0] || { id: 'w-cash', name: 'Tunai' };
+      for (var i = 0; i < db.wallets.length; i++) {
+        var w = db.wallets[i];
+        var esc = w.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (new RegExp('\\b' + esc + '\\b', 'i').test(lower)) {
+          wallet = w;
+          break;
+        }
       }
-      const isIncome = ['gaji', 'bonus', 'masuk', 'terima', 'refund', 'cuan', 'topup', 'top up'].some(k => lower.includes(k));
-      let category = isIncome ? 'Pemasukan' : 'Umum';
+
+      var incomeKeys = ['gaji', 'bonus', 'masuk', 'terima', 'refund', 'cuan', 'topup', 'top up'];
+      var isIncome = incomeKeys.some(function (k) { return lower.indexOf(k) !== -1; });
+      var category = isIncome ? 'Pemasukan' : 'Umum';
       if (!isIncome) {
-        const rules = [
+        var rules = [
           ['Makanan & Minuman', ['kopi', 'makan', 'sarapan', 'siang', 'malam', 'nasi', 'mie', 'dimsum', 'teh', 'bakso']],
           ['Transportasi', ['gojek', 'grab', 'bensin', 'pertalite', 'pertamax', 'tol', 'parkir', 'krl']],
           ['Belanja', ['indomaret', 'alfamart', 'belanja', 'paket', 'kaos']],
           ['Tagihan', ['listrik', 'pln', 'wifi', 'kuota', 'pulsa', 'air', 'kos']],
           ['Tabungan', ['nabung', 'tabungan', 'invest', 'emas']]
         ];
-        for (const [cat, keys] of rules) { if (keys.some(k => lower.includes(k))) { category = cat; break; } }
-      }
-      const title = raw.replace(amt.match, '').replace(new RegExp(`\\b${wallet.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i'), '').replace(/\s+/g, ' ').trim() || category;
-      return { id: crypto.randomUUID(), type: isIncome ? 'income' : 'expense', category, title: title.charAt(0).toUpperCase() + title.slice(1), amount: amt.amount, walletId: wallet.id, date: new Date().toISOString() };
-    }
-
-    window.setTab = function(tab) {
-      const titles = { home: 'Beranda', history: 'Riwayat', wallets: 'E-Wallet', data: 'Data & Backup' };
-      document.getElementById('topTitle').textContent = titles[tab];
-      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + tab));
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    window.openWalletSheet = function(walletId = null) {
-      const bals = computeBalances();
-      const w = walletId ? db.wallets.find(x => x.id === walletId) 
+        for (var r = 0; r < rules.length; r++) {
+          if (
