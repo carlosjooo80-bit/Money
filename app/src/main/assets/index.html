@@ -252,6 +252,15 @@
   </div>
 
   <script>
+    window.onerror = function (msg, url, line) {
+      var t = document.getElementById('topTitle');
+      if (t) t.textContent = 'ERR L' + line + ': ' + msg;
+    };
+    window.addEventListener('unhandledrejection', function (e) {
+      var t = document.getElementById('topTitle');
+      if (t) t.textContent = 'ERR PROMISE: ' + (e && e.reason ? (e.reason.message || String(e.reason)) : 'unknown');
+    });
+
     (function setupPWA() {
       try {
         var iconSvg = document.getElementById('pwa-icon').href;
@@ -426,10 +435,3 @@
       if (!isIncome) {
         var rules = [
           ['Makanan & Minuman', ['kopi', 'makan', 'sarapan', 'siang', 'malam', 'nasi', 'mie', 'dimsum', 'teh', 'bakso']],
-          ['Transportasi', ['gojek', 'grab', 'bensin', 'pertalite', 'pertamax', 'tol', 'parkir', 'krl']],
-          ['Belanja', ['indomaret', 'alfamart', 'belanja', 'paket', 'kaos']],
-          ['Tagihan', ['listrik', 'pln', 'wifi', 'kuota', 'pulsa', 'air', 'kos']],
-          ['Tabungan', ['nabung', 'tabungan', 'invest', 'emas']]
-        ];
-        for (var r = 0; r < rules.length; r++) {
-          if (
